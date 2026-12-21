@@ -59,6 +59,9 @@ async function getAccessToken({ clientId, clientSecret, refreshToken }) {
 }
 
 export async function sendOtpEmail(email, code, purpose) {
+  if (purpose !== "password-reset") {
+    throw new Error("OTP email delivery is only supported for password reset.");
+  }
   const clientId = process.env.CLIENT_ID1?.trim();
   const clientSecret = process.env.CLIENT_SECRET1?.trim();
   const refreshToken = process.env.REFRESH_TOKEN?.trim();
@@ -69,11 +72,8 @@ export async function sendOtpEmail(email, code, purpose) {
     );
   }
 
-  const passwordReset = purpose === "password-reset";
-  const subject = passwordReset
-    ? "YoCodes password reset code"
-    : "Your YoCodes sign-in code";
-  const action = passwordReset ? "reset your password" : "sign in";
+  const subject = "YoCodes password reset code";
+  const action = "reset your password";
   const text = `Use this code to ${action}: ${code}\n\nThis code expires in 10 minutes. If you did not request it, you can ignore this email.`;
   const html = `<p>Use this code to ${action}:</p><p style="font-size:24px;font-weight:bold;letter-spacing:4px">${code}</p><p>This code expires in 10 minutes. If you did not request it, you can ignore this email.</p>`;
   const accessToken = await getAccessToken({

@@ -48,7 +48,11 @@ test("sends an OTP through Gmail API using an OAuth refresh token", async () => 
     };
   };
 
-  const result = await sendOtpEmail("recipient@example.com", "123456", "login");
+  const result = await sendOtpEmail(
+    "recipient@example.com",
+    "123456",
+    "password-reset",
+  );
 
   assert.equal(result.id, "gmail-message-id");
   assert.equal(requests.length, 2);
@@ -68,7 +72,7 @@ test("sends an OTP through Gmail API using an OAuth refresh token", async () => 
   const raw = JSON.parse(requests[1].options.body).raw;
   const message = Buffer.from(raw, "base64url").toString("utf8");
   assert.match(message, /To: recipient@example\.com/);
-  assert.match(message, /Your YoCodes sign-in code/);
+  assert.match(message, /YoCodes password reset code/);
   const boundary = message.match(/boundary="([^"]+)"/)[1];
   const textPart = message.split(`--${boundary}`)[1];
   const encodedText = textPart
@@ -94,7 +98,7 @@ test("reports OAuth token errors instead of hiding them", async () => {
   };
 
   await assert.rejects(
-    sendOtpEmail("recipient@example.com", "123456", "login"),
+    sendOtpEmail("recipient@example.com", "123456", "password-reset"),
     /Refresh token expired\./,
   );
   assert.equal(requests, 1);

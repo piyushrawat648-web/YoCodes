@@ -10,10 +10,9 @@ const emailOtpSchema = new mongoose.Schema(
     },
     purpose: {
       type: String,
-      enum: ["login", "password-reset"],
+      enum: ["password-reset"],
       required: true,
     },
-    challengeHash: { type: String },
     codeHash: { type: String, required: true },
     attempts: { type: Number, default: 0 },
     expiresAt: { type: Date, required: true },
@@ -22,7 +21,6 @@ const emailOtpSchema = new mongoose.Schema(
 );
 
 emailOtpSchema.index({ email: 1, purpose: 1 }, { unique: true });
-emailOtpSchema.index({ challengeHash: 1, purpose: 1 }, { sparse: true });
 emailOtpSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 export default mongoose.model("EmailOtp", emailOtpSchema);

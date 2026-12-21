@@ -1,6 +1,5 @@
 import {
   createHmac,
-  randomBytes,
   randomInt,
   timingSafeEqual,
 } from "node:crypto";
@@ -48,13 +47,10 @@ async function issueOtp(user, purpose) {
   await EmailOtp.deleteMany({ email, purpose });
 
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-  const challengeId =
-    purpose === "login" ? randomBytes(32).toString("hex") : undefined;
   const challenge = await EmailOtp.create({
     email,
     user: user._id,
     purpose,
-    challengeHash: challengeId ? hashOtp(challengeId).toString("hex") : undefined,
     codeHash: hashOtp(code).toString("hex"),
     expiresAt: new Date(Date.now() + OTP_LIFETIME_MS),
   });
@@ -66,7 +62,7 @@ async function issueOtp(user, purpose) {
     throw error;
   }
 
-  return challengeId;
+  return challenge;
 }
 
 async function consumeOtp(query, submittedCode) {
@@ -105,25 +101,6 @@ async function consumeOtp(query, submittedCode) {
   });
 }
 
-async function sendLoginCode(res, user, status = 202) {
-  try {
-    const challengeId = await issueOtp(user, "login");
-    return res.status(status).json({
-      requiresOtp: true,
-      challengeId,
-      message: "A verification code has been sent to your email.",
-    });
-  } catch (error) {
-    if (error instanceof OtpCooldownError) {
-      return res.status(429).json({ message: error.message });
-    }
-    console.error("Login OTP email delivery failed:", error.message);
-    return res.status(503).json({
-      message: "Could not send a verification code. Please try again later.",
-    });
-  }
-}
-
 export async function register(req, res) {
   try {
     const { name, email, password } = req.body;
@@ -147,7 +124,7 @@ export async function register(req, res) {
       email: normalizedEmail,
       password: await bcrypt.hash(password, 12),
     });
-    return sendLoginCode(res, user, 202);
+    return res.status(201).json({ token: createToken(user), user: serializeUser(user) });
   } catch (error) {
     console.error("Account registration failed:", error.message);
     return res.status(500).json({ message: "Could not create account." });
@@ -168,38 +145,10 @@ export async function login(req, res) {
     ) {
       return res.status(401).json({ message: "Invalid email or password." });
     }
-    return sendLoginCode(res, user);
+    return res.json({ token: createToken(user), user: serializeUser(user) });
   } catch (error) {
     console.error("Login failed:", error.message);
     return res.status(500).json({ message: "Could not sign in." });
-  }
-}
-
-export async function verifyLoginOtp(req, res) {
-  try {
-    const { challengeId, code } = req.body;
-    if (typeof challengeId !== "string" || !/^[a-f0-9]{64}$/i.test(challengeId)) {
-      return res.status(400).json({ message: "Invalid or expired code." });
-    }
-    const challenge = await consumeOtp(
-      {
-        purpose: "login",
-        challengeHash: hashOtp(challengeId).toString("hex"),
-      },
-      code,
-    );
-    if (!challenge) {
-      return res.status(400).json({ message: "Invalid or expired code." });
-    }
-
-    const user = await User.findById(challenge.user);
-    if (!user) {
-      return res.status(400).json({ message: "Invalid or expired code." });
-    }
-    return res.json({ token: createToken(user), user: serializeUser(user) });
-  } catch (error) {
-    console.error("Login OTP verification failed:", error.message);
-    return res.status(500).json({ message: "Could not verify the code." });
   }
 }
 
