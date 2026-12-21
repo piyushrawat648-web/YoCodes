@@ -1,0 +1,70 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", Inter, system-ui, sans-serif;
+  --font-display: "Space Grotesk", "DM Sans", sans-serif;
+  --color-canvas: #080b14;
+  --color-surface: #101521;
+  --color-raised: #151c2a;
+  --color-stroke: #222b3b;
+  --color-accent: #ffb547;
+  --color-accent-light: #ffc66e;
+  --color-cyan: #7ddde5;
+  --color-success: #63d5a5;
+  --color-danger: #ff8795;
+}
+
+@layer base {
+  html {
+    min-width: 320px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-width: 320px;
+    @apply bg-canvas font-sans text-slate-100 antialiased;
+    background:
+      radial-gradient(ellipse at 50% -18%, #18263b 0, transparent 48%),
+      var(--color-canvas);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    @apply font-sans;
+  }
+
+  button {
+    @apply cursor-pointer;
+  }
+
+  button:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  a {
+    @apply text-inherit no-underline;
+  }
+
+  ::selection {
+    color: #10131b;
+    background: var(--color-accent);
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-cyan;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
