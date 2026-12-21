@@ -59,13 +59,13 @@ async function getAccessToken({ clientId, clientSecret, refreshToken }) {
 }
 
 export async function sendOtpEmail(email, code, purpose) {
-  const clientId = process.env.CLIENT_ID?.trim();
-  const clientSecret = process.env.CLIENT_SECRET?.trim();
+  const clientId = process.env.CLIENT_ID1?.trim();
+  const clientSecret = process.env.CLIENT_SECRET1?.trim();
   const refreshToken = process.env.REFRESH_TOKEN?.trim();
   const senderEmail = process.env.EMAIL_USER?.trim();
   if (!clientId || !clientSecret || !refreshToken || !senderEmail) {
     throw new Error(
-      "CLIENT_ID, CLIENT_SECRET, REFRESH_TOKEN, and EMAIL_USER must be configured for Gmail OAuth.",
+      "CLIENT_ID1, CLIENT_SECRET1, REFRESH_TOKEN, and EMAIL_USER must be configured for Gmail OAuth.",
     );
   }
 

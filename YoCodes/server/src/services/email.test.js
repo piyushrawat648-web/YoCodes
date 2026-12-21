@@ -3,8 +3,8 @@ import { afterEach, test } from "node:test";
 import { sendOtpEmail } from "./email.js";
 
 const configKeys = [
-  "CLIENT_ID",
-  "CLIENT_SECRET",
+  "CLIENT_ID1",
+  "CLIENT_SECRET1",
   "REFRESH_TOKEN",
   "EMAIL_USER",
 ];
@@ -25,8 +25,8 @@ afterEach(() => {
 });
 
 function configureEmail() {
-  process.env.CLIENT_ID = "test-client-id";
-  process.env.CLIENT_SECRET = "test-client-secret";
+  process.env.CLIENT_ID1 = "test-client-id";
+  process.env.CLIENT_SECRET1 = "test-client-secret";
   process.env.REFRESH_TOKEN = "test-refresh-token";
   process.env.EMAIL_USER = "sender@example.com";
 }
