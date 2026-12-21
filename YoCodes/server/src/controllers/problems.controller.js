@@ -33,7 +33,6 @@ async function evaluateCases(sourceCode, language, cases) {
       language,
       stdin: testCase.input,
     });
-
     if (result.status === "Judge Unavailable") {
       return {
         ...result,
@@ -135,9 +134,9 @@ export async function runProblem(req, res) {
     );
     res.json(result);
   } catch (error) {
-    res.status(502).json({
+    res.status(503).json({
       status: "Judge Unavailable",
-      message: error.message || "JDoodle service error.",
+      message: error.message || "Code execution service error.",
     });
   }
 }
@@ -176,7 +175,7 @@ export async function submitProblem(req, res) {
     total: result.total || problem.testCases.length,
     details: result,
   });
-  const statusCode = result.status === "Judge Unavailable" ? 502 : 200;
+  const statusCode = result.status === "Judge Unavailable" ? 503 : 200;
   res.status(statusCode).json({ submission, result });
 }
 
